@@ -19,11 +19,15 @@ export const calculateEmi = (
     };
   }
 
-  // Calculate EMI
-  const power = Math.pow(1 + monthlyRate, numberOfMonths);
+  // Calculate EMI using 1 - (1 + r)^(-n) to avoid overflow to Infinity on large tenures
+  const discountComplement = -Math.expm1(
+    -numberOfMonths * Math.log1p(monthlyRate)
+  );
 
   const emi =
-    (principal * monthlyRate * power) / (power - 1);
+    discountComplement === 0
+      ? principal / numberOfMonths
+      : (principal * monthlyRate) / discountComplement;
 
   // Calculate total payment and interest
   const totalPayment = emi * numberOfMonths;

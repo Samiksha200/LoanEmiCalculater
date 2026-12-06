@@ -1,5 +1,5 @@
 
-function EmiResult({ result, loanAmount }) {
+function EmiResult({ result, loanAmount, errorMessage }) {
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
@@ -8,6 +8,17 @@ function EmiResult({ result, loanAmount }) {
       minimumFractionDigits: 2,
     }).format(amount);
   };
+
+  if (errorMessage || !result) {
+    return (
+      <div className="emi-result">
+        <h2>Calculation Results</h2>
+        <p className="result-placeholder">
+          {errorMessage || 'Enter valid loan details to calculate your EMI.'}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="emi-result">

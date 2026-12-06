@@ -12,6 +12,8 @@ function parseNumericValue(value) {
   return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
+const MAX_TENURE_YEARS = 50;
+
 function LoanForm({
   loanAmount,
   setLoanAmount,
@@ -20,6 +22,7 @@ function LoanForm({
   tenure,
   setTenure,
   onCalculate,
+  onInvalid,
 }) {
   const [errors, setErrors] = useState({});
   const inputRefs = {
@@ -60,10 +63,15 @@ function LoanForm({
       onValueChange: setTenure,
       placeholder: 'Enter tenure in years',
       enterKeyHint: 'done',
-      validate: (val) =>
-        Number.isFinite(val) && val > 0
-          ? ''
-          : 'Please enter a valid tenure greater than 0.',
+      validate: (val) => {
+        if (!Number.isFinite(val) || val <= 0) {
+          return 'Please enter a valid tenure greater than 0.';
+        }
+        if (val > MAX_TENURE_YEARS) {
+          return `Please enter a valid loan tenure (maximum ${MAX_TENURE_YEARS} years).`;
+        }
+        return '';
+      },
     },
   ];
 
@@ -116,11 +124,18 @@ function LoanForm({
     setErrors(newErrors);
 
     if (firstInvalidId) {
+      onInvalid?.();
       inputRefs[firstInvalidId].current?.focus();
       return;
     }
 
-    onCalculate();
+    if (onCalculate() === false) {
+      onInvalid?.();
+      setErrors({
+        loanAmount: 'Entered values are too large to calculate. Please use smaller numbers.',
+      });
+      inputRefs.loanAmount.current?.focus();
+    }
   };
 
   return (
